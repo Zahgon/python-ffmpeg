@@ -34,6 +34,4 @@ class Tracker:
         self._ffmpeg.on("stderr", self._on_stderr)
 
     def _on_stderr(self, line: str):
-        statistics = Statistics.from_line(line)
-        if statistics is not None:
-            self._ffmpeg.emit("progress", Progress(**asdict(statistics)))
+        pass

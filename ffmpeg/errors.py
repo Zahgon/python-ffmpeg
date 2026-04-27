@@ -24,15 +24,7 @@ class FFmpegError(Exception):
 
     @classmethod
     def create(cls, message: str, arguments: list[str]) -> Self:
-        for subclass in cls.__subclasses__():
-            if subclass._patterns is None:
-                continue
-
-            for pattern in subclass._patterns:
-                if re.search(pattern, message, flags=re.IGNORECASE) is not None:
-                    return subclass(message, arguments)
-
-        return cls(message, arguments)
+        pass
 
 
 class FFmpegAlreadyExecuted(FFmpegError):

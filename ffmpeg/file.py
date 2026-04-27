@@ -19,16 +19,10 @@ class File:
 @dataclass(frozen=True)
 class InputFile(File):
     def build(self) -> Iterable[str]:
-        for option in self.options:
-            yield from option.build()
-
-        yield from ["-i", self.url]
+        pass
 
 
 @dataclass(frozen=True)
 class OutputFile(File):
     def build(self) -> Iterable[str]:
-        for option in self.options:
-            yield from option.build()
-
-        yield self.url
+        pass

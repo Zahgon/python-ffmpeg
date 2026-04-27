@@ -42,7 +42,7 @@ class FFmpeg(EventEmitter):
         Returns:
             A lit of arguments to be used when executing FFmpeg.
         """
-        return [self._executable, *self._options.build()]
+        pass
 
     def option(self, key: str, value: Optional[types.Option] = None) -> Self:
         """Add a global option `-key` or `-key value`.
@@ -54,8 +54,7 @@ class FFmpeg(EventEmitter):
         Returns:
             An instance of `FFmpeg` itself, so that calls can be chained.
         """
-        self._options.option(key, value)
-        return self
+        pass
 
     def input(
         self,
@@ -97,8 +96,7 @@ class FFmpeg(EventEmitter):
         Returns:
             An instance of `FFmpeg` itself, so that calls can be chained.
         """
-        self._options.input(url, options, **kwargs)
-        return self
+        pass
 
     def output(
         self,
@@ -140,8 +138,7 @@ class FFmpeg(EventEmitter):
         Returns:
             An instance of `FFmpeg` itself, so that calls can be chained.
         """
-        self._options.output(url, options, **kwargs)
-        return self
+        pass
 
     def execute(self, stream: Optional[Union[bytes, IO[bytes]]] = None, timeout: Optional[float] = None) -> bytes:
         """Execute FFmpeg using specified global options and files.
@@ -158,52 +155,7 @@ class FFmpeg(EventEmitter):
         Returns:
             The output to the standard output.
         """
-        if self._executed:
-            raise FFmpegAlreadyExecuted("FFmpeg is already executed", arguments=self.arguments)
-
-        self._executed = False
-        self._terminated = False
-
-        if stream is not None:
-            stream = ensure_io(stream)
-
-        self.emit("start", self.arguments)
-
-        self._process = create_subprocess(
-            self.arguments,
-            bufsize=0,
-            stdin=subprocess.PIPE if stream is not None else None,
-            stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE,
-        )
-
-        with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
-            self._executed = True
-            futures = [
-                executor.submit(self._write_stdin, stream),
-                executor.submit(self._read_stdout),
-                executor.submit(self._handle_stderr),
-                executor.submit(self._process.wait, timeout),
-            ]
-            done, pending = concurrent.futures.wait(futures, return_when=concurrent.futures.FIRST_EXCEPTION)
-            self._executed = False
-
-            for future in done:
-                exception = future.exception()
-                if exception is not None:
-                    self._process.terminate()
-                    concurrent.futures.wait(pending)
-
-                    raise exception
-
-        if self._process.returncode == 0:
-            self.emit("completed")
-        elif self._terminated:
-            self.emit("terminated")
-        else:
-            raise FFmpegError.create(message=futures[2].result(), arguments=self.arguments)
-
-        return futures[1].result()
+        pass
 
     def terminate(self):
         """Gracefully terminate the running FFmpeg process.
@@ -211,49 +163,13 @@ class FFmpeg(EventEmitter):
         Raises:
             FFmpegError: If FFmpeg is not executed
         """
-        if not self._executed:
-            raise FFmpegError("FFmpeg is not executed", arguments=self.arguments)
-
-        sigterm = signal.SIGTERM
-        if is_windows():
-            # On Windows, SIGTERM is an alias for TerminateProcess().
-            # To gracefully terminate the FFmpeg process, we should use CTRL_BREAK_EVENT signal.
-            # References:
-            # - https://docs.python.org/3/library/subprocess.html#subprocess.Popen.send_signal
-            # - https://github.com/FFmpeg/FFmpeg/blob/release/5.1/fftools/ffmpeg.c#L371
-            sigterm = signal.CTRL_BREAK_EVENT  # type: ignore
-
-        self._terminated = True
-        self._process.send_signal(sigterm)
+        pass
 
     def _write_stdin(self, stream: Optional[IO[bytes]]):
-        if stream is None:
-            return
-
-        assert self._process.stdin is not None
-
-        for chunk in read_stream(stream, size=io.DEFAULT_BUFFER_SIZE):
-            self._process.stdin.write(chunk)
-
-        self._process.stdin.flush()
-        self._process.stdin.close()
+        pass
 
     def _read_stdout(self) -> bytes:
-        assert self._process.stdout is not None
-
-        buffer = bytearray()
-        for chunk in read_stream(self._process.stdout, size=io.DEFAULT_BUFFER_SIZE):
-            buffer.extend(chunk)
-
-        self._process.stdout.close()
-        return bytes(buffer)
+        pass
 
     def _handle_stderr(self) -> str:
-        assert self._process.stderr is not None
-
-        line = b""
-        for line in readlines(self._process.stderr):
-            self.emit("stderr", line.decode())
-
-        self._process.stderr.close()
-        return line.decode()
+        pass
